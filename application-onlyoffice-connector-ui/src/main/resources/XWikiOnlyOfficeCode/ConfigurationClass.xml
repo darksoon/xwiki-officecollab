@@ -38,8 +38,6 @@
   <hidden>true</hidden>
   <content>{{velocity}}
 #set ($mainPageReference = $services.model.createDocumentReference('', ['XWikiOnlyOfficeCode'], 'ConfigurationClass'))
-#set ($hasLicense = $services.licensing.licensor.hasLicensureForEntity($mainPageReference))
-#if ($hasLicense)
 #set ($paramDoc = $xwiki.getDocument('XWikiOnlyOfficeCode.ConfigurationClass'))
 #set ($paramClass = 'XWikiOnlyOfficeCode.ConfigurationClass')
 #set ($config = $paramDoc.getObject($paramClass))
@@ -75,9 +73,6 @@ jQuery(form).find('input:visible, textarea:visible, select:visible').removeAttr(
 
 #end
 {{include reference="XWiki.AdminFieldsDisplaySheet" /}}
-#else
-  {{missingLicenseMessage extensionName="xoo.extension.name"/}}
-#end
 {{/velocity}}</content>
   <class>
     <name>XWikiOnlyOfficeCode.ConfigurationClass</name>
