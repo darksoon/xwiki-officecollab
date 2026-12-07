@@ -162,7 +162,7 @@
         #if ($OO_CONVERSION == 'officeServer' &amp;&amp; $mode == 'edit')
           #set ($attachUrl = "${services.rest.url($docu.documentReference)}/attachments/${escapetool.url($filename)}/formats/${ODF_FILETYPES.get($fileType).substring(1)}?fallback=true&amp;cb=dateOfToday")
         #end
-        require(["$services.webjars.url('com.xwiki.onlyoffice-connector:application-onlyoffice-connector-webjar', 'xwiki-onlyoffice.js', { 'cb': 'dateOfToday'})".replace('dateOfToday', new Date().getTime())], function (oojs) {
+        require(["$services.webjars.url('de.homelab.onlyoffice-connector:application-onlyoffice-connector-webjar', 'xwiki-onlyoffice.js', { 'cb': 'dateOfToday'})".replace('dateOfToday', new Date().getTime())], function (oojs) {
           oojs({
             ATTACH_URL: "${instanceUrl}${attachUrl}",
             ATTACH_REF: "${serializedAttachRef}",
