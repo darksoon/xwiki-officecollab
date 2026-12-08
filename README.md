@@ -122,7 +122,9 @@ Attachments are untouched; nothing else needs to be migrated.
 
 The document opens in the viewer when the page is viewed, so just reading a page never starts an editing session.
 With `mode="edit"`, users who may edit the attachment get an *Edit* button that switches the frame to the editor;
-several users then edit together. Changes are saved automatically when everyone has left, or with *Save*.
+several users then edit together. Changes are stored in XWiki only with *Save*: every save creates a new
+attachment version, and everybody else on the document is told about it (viewers reload automatically). Leaving
+without saving discards the changes; the browser warns about that.
 *Full screen* opens the normal editor. In the page editor and in exports only a placeholder with a link is shown.
 
 `mode="view"` only hides the *Edit* button; it is not a permission. Whether someone can edit is always decided by

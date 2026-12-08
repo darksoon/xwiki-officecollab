@@ -59,6 +59,8 @@ import org.xwiki.security.authorization.ContextualAuthorizationManager;
 import org.xwiki.security.authorization.Right;
 
 import com.xpn.xwiki.XWikiContext;
+import com.xpn.xwiki.doc.XWikiAttachment;
+import com.xpn.xwiki.doc.XWikiDocument;
 
 import de.darksoon.officecollab.OnlyOfficeManager;
 import de.darksoon.officecollab.configuration.OnlyOfficeConfiguration;
@@ -260,6 +262,10 @@ public class DefaultOnlyOfficeManager implements OnlyOfficeManager
     /**
      * Only the key of the co-editing channel of this very attachment may be reused; anything else would let a user
      * join the editing session of another document. Otherwise a fresh random key is used.
+     * <p>
+     * The Document Server caches a document under its key, so the attachment version is part of the key: everybody
+     * who opens the same version edits together, and a saved version is never served from the cache of the previous
+     * one.
      */
     private String getDocumentKey(AttachmentReference attachRef, Object clientKey)
     {
@@ -268,7 +274,7 @@ public class DefaultOnlyOfficeManager implements OnlyOfficeManager
                 Optional<EntityChannel> channel = this.channelStoreProvider.get()
                     .getChannel(attachRef.getDocumentReference(), Arrays.asList(attachRef.getName(), "xoo"));
                 if (channel.isPresent() && clientKey.equals(channel.get().getKey())) {
-                    return (String) clientKey;
+                    return clientKey + getVersionSuffix(attachRef);
                 }
             } catch (Exception e) {
                 this.logger.debug("Could not look up the co-editing channel: [{}]",
@@ -276,6 +282,25 @@ public class DefaultOnlyOfficeManager implements OnlyOfficeManager
             }
         }
         return UUID.randomUUID().toString().replace("-", "").substring(0, 20);
+    }
+
+    private String getVersionSuffix(AttachmentReference attachRef)
+    {
+        try {
+            XWikiContext xcontext = this.wikiContextProvider.get();
+            XWikiDocument document = xcontext.getWiki().getDocument(attachRef.getDocumentReference(), xcontext);
+            XWikiAttachment attachment = document.getAttachment(attachRef.getName());
+            if (attachment != null) {
+                String version = attachment.getVersion().replaceAll("[^A-Za-z0-9]", "-");
+                if (SAFE_TOKEN.matcher(version).matches()) {
+                    return "_v" + version;
+                }
+            }
+        } catch (Exception e) {
+            this.logger.debug("Could not read the attachment version: [{}]", ExceptionUtils.getRootCauseMessage(e));
+        }
+        // Unknown version: never reuse a cached document.
+        return "_" + UUID.randomUUID().toString().replace("-", "").substring(0, 8);
     }
 
     /**

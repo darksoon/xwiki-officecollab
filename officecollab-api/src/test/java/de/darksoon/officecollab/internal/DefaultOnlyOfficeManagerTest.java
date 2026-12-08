@@ -51,6 +51,8 @@ import org.xwiki.test.junit5.mockito.MockComponent;
 
 import com.xpn.xwiki.XWiki;
 import com.xpn.xwiki.XWikiContext;
+import com.xpn.xwiki.doc.XWikiAttachment;
+import com.xpn.xwiki.doc.XWikiDocument;
 import com.xpn.xwiki.web.XWikiRequest;
 
 import de.darksoon.officecollab.configuration.OnlyOfficeConfiguration;
@@ -145,6 +147,21 @@ class DefaultOnlyOfficeManagerTest
         when(context.getUserReference()).thenReturn(user);
         when(context.getWiki()).thenReturn(wiki);
         when(wiki.getPlainUserName(user, context)).thenReturn("Alice Example");
+        this.wiki = wiki;
+        this.context = context;
+    }
+
+    private XWiki wiki;
+
+    private XWikiContext context;
+
+    private void attachmentVersion(String version) throws Exception
+    {
+        XWikiDocument document = mock(XWikiDocument.class);
+        XWikiAttachment attachment = mock(XWikiAttachment.class);
+        when(this.wiki.getDocument(parse(REF).getDocumentReference(), this.context)).thenReturn(document);
+        when(document.getAttachment(parse(REF).getName())).thenReturn(attachment);
+        when(attachment.getVersion()).thenReturn(version);
     }
 
     /** Minimal parser for "wiki:Space.Page@file". */
@@ -294,18 +311,35 @@ class DefaultOnlyOfficeManagerTest
     }
 
     @Test
-    void onlyTheChannelKeyOfThisAttachmentIsReused()
+    void onlyTheChannelKeyOfThisAttachmentIsReused() throws Exception
     {
         EntityChannel channel = new EntityChannel(parse(REF).getDocumentReference(), null, "channelKey123");
         when(this.channelStore.getChannel(eq(parse(REF).getDocumentReference()), anyList()))
             .thenReturn(Optional.of(channel));
+        attachmentVersion("1.3");
 
-        assertEquals("channelKey123",
+        assertEquals("channelKey123_v1-3",
             map(claims(this.manager.createToken(clientConfig(CONTENT_URL, true, "channelKey123"))), "document")
                 .get("key"));
         assertNotEquals("otherDocumentKey",
             map(claims(this.manager.createToken(clientConfig(CONTENT_URL, true, "otherDocumentKey"))), "document")
                 .get("key"));
+    }
+
+    @Test
+    void aSavedVersionGetsANewKey() throws Exception
+    {
+        EntityChannel channel = new EntityChannel(parse(REF).getDocumentReference(), null, "channelKey123");
+        when(this.channelStore.getChannel(eq(parse(REF).getDocumentReference()), anyList()))
+            .thenReturn(Optional.of(channel));
+        attachmentVersion("1.3");
+        Object before = map(claims(this.manager.createToken(clientConfig(CONTENT_URL, true, "channelKey123"))),
+            "document").get("key");
+        attachmentVersion("1.4");
+        Object after = map(claims(this.manager.createToken(clientConfig(CONTENT_URL, true, "channelKey123"))),
+            "document").get("key");
+        assertEquals("channelKey123_v1-4", after);
+        assertNotEquals(before, after);
     }
 
     @Test

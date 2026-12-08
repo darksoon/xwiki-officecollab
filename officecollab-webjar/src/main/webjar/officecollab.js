@@ -20,7 +20,10 @@
 define('officecollab-wrapper', {
   prefix: 'officecollab.editor.',
   keys: [
-    'cancel.confirm'
+    'cancel.confirm',
+    'savedVersion',
+    'remoteSaved',
+    'reload'
   ]
 });
 define(['jquery', 'xwiki-l10n!officecollab-wrapper'], function ($, l10n) {
@@ -119,6 +122,44 @@ define(['jquery', 'xwiki-l10n!officecollab-wrapper'], function ($, l10n) {
     }
   };
 
+  var parseVersion = function (response) {
+    var match = /<version>([^<]+)<\/version>/.exec(String(response || ''));
+    return match ? match[1] : undefined;
+  };
+
+  var reloadEditor = function () {
+    if (window.docEditor) {
+      window.docEditor.xwikiEdited = false;
+    }
+    window.location.reload();
+  };
+
+  // Somebody else saved a new version. The Document Server keeps serving the version it loaded first under the
+  // current key, so viewers reload right away; people with changes of their own decide themselves.
+  var onRemoteMessage = function (message) {
+    var data;
+    try {
+      data = JSON.parse(message);
+    } catch (e) {
+      return;
+    }
+    if (!data || data.type !== 'officecollab-saved') {
+      return;
+    }
+    if (!window.docEditor || !window.docEditor.xwikiEdited) {
+      reloadEditor();
+      return;
+    }
+    if ($('#officecollab-remote-saved').length) {
+      return;
+    }
+    var notice = $('<div id="officecollab-remote-saved" class="box warningmessage"></div>')
+      .text(l10n.get('remoteSaved', String(data.version || '')) + ' ');
+    $('<button type="button" class="btn btn-default btn-sm"></button>').text(l10n.get('reload'))
+      .on('click', reloadEditor).appendTo(notice);
+    $('.saveBar').after(notice);
+  };
+
   var initCtxFileInfo = function (ctx) {
     ctx.fileType = ctx.config.FILENAME.replace(/.*\.([^\.]*)$/, function (all, a) {
       return a;
@@ -161,13 +202,19 @@ define(['jquery', 'xwiki-l10n!officecollab-wrapper'], function ($, l10n) {
           setFormEnabled(true);
           afterSave = undefined;
         }, 30000);
-        afterSave = function (errStr, detail) {
+        afterSave = function (errStr, detail, version) {
           clearTimeout(saveTimeout);
           setFormEnabled(true);
           afterSave = undefined;
           if (!errStr) {
+            if (version) {
+              $('.xnotification-done').text(l10n.get('savedVersion', version));
+            }
             notification('done');
-            then();
+            if (ctx.channel) {
+              ctx.channel.bcast(JSON.stringify({type: 'officecollab-saved', version: version}));
+            }
+            then(version);
           } else {
             console.log(detail);
             notification('error', 'Request error [' + errStr + ']');
@@ -194,7 +241,7 @@ define(['jquery', 'xwiki-l10n!officecollab-wrapper'], function ($, l10n) {
             afterSave("uploading", err);
             return;
           }
-          afterSave();
+          afterSave(undefined, undefined, parseVersion(ret));
         }, { method: "PUT" });
       });
     };
@@ -230,7 +277,8 @@ define(['jquery', 'xwiki-l10n!officecollab-wrapper'], function ($, l10n) {
         if (window.docEditor) {
           window.docEditor.xwikiEdited = false;
         }
-        console.log("saved");
+        // Open the saved version: it has its own key, so later visitors and this page show the same state.
+        setTimeout(reloadEditor, 1500);
       }, false));
       $('#button-sav').on('click', save(function () {
         console.log("saved2");
@@ -407,7 +455,12 @@ define(['jquery', 'xwiki-l10n!officecollab-wrapper'], function ($, l10n) {
                     path: config.FILENAME + "/xoo",
                     create: true
                   }, true)).done(channels => {
-                    network.join(channels[0].key);
+                    network.join(channels[0].key).then(function (channel) {
+                      ctx.channel = channel;
+                      channel.on('message', onRemoteMessage);
+                    }).catch(function () {
+                      console.log('Could not join the realtime channel');
+                    });
                     loadRealtimeOO(channels[0].key);
                   }).fail(function () {
                     alert("Failed to retrieve the key to join the realtime channel. Opening the editor without " +
