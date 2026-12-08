@@ -34,6 +34,9 @@ most of this code.
   * Download endpoints only accept a Document Server token issued for exactly the requested URL (no path
     traversal, no other host).
   * New setting *XWiki URL as seen by the Document Server* so forged `Host` headers have no effect.
+  * All pages with scripts enforce their required rights (script, plus wiki admin where they register wiki-wide
+    extensions). Even if a script injection were found, it could not run Groovy or other code that needs
+    programming right.
   * `fusionauth-jwt` instead of the unmaintained `prime-jwt`; no demo server or demo secret shipped.
 * Page title shown in the current language (upstream #16), global viewer-only option (upstream #108).
 

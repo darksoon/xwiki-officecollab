@@ -36,6 +36,7 @@
   <minorEdit>false</minorEdit>
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
+  <enforceRequiredRights>true</enforceRequiredRights>
   <content>{{velocity}}
 ## Serialize a value as a JavaScript string literal that can neither close the surrounding script element nor the
 ## wiki macro the page is rendered in.
@@ -359,6 +360,84 @@
     <content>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</content>
     <filesize>5612</filesize>
   </attachment>
+  <object>
+    <name>OfficeCollabCode.XooEdit</name>
+    <number>0</number>
+    <className>XWiki.RequiredRightClass</className>
+    <guid>69a7d2b3-a58a-4134-99bd-5fc415bc983e</guid>
+    <class>
+      <name>XWiki.RequiredRightClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <level>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <multiSelect>0</multiSelect>
+        <name>level</name>
+        <number>1</number>
+        <picker>0</picker>
+        <prettyName>level</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators> ,|</separators>
+        <size>1</size>
+        <sort>none</sort>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <values>edit|script|wiki_admin|programming</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </level>
+    </class>
+    <property>
+      <level>script</level>
+    </property>
+  </object>
+  <object>
+    <name>OfficeCollabCode.XooEdit</name>
+    <number>1</number>
+    <className>XWiki.RequiredRightClass</className>
+    <guid>2acc43a9-c6e6-4345-b50b-bcea85f7f65d</guid>
+    <class>
+      <name>XWiki.RequiredRightClass</name>
+      <customClass/>
+      <customMapping/>
+      <defaultViewSheet/>
+      <defaultEditSheet/>
+      <defaultWeb/>
+      <nameField/>
+      <validationScript/>
+      <level>
+        <cache>0</cache>
+        <disabled>0</disabled>
+        <displayType>select</displayType>
+        <multiSelect>0</multiSelect>
+        <name>level</name>
+        <number>1</number>
+        <picker>0</picker>
+        <prettyName>level</prettyName>
+        <relationalStorage>0</relationalStorage>
+        <separator> </separator>
+        <separators> ,|</separators>
+        <size>1</size>
+        <sort>none</sort>
+        <unmodifiable>0</unmodifiable>
+        <validationMessage/>
+        <validationRegExp/>
+        <values>edit|script|wiki_admin|programming</values>
+        <classType>com.xpn.xwiki.objects.classes.StaticListClass</classType>
+      </level>
+    </class>
+    <property>
+      <level>wiki_admin</level>
+    </property>
+  </object>
   <object>
     <name>OfficeCollabCode.XooEdit</name>
     <number>1</number>
