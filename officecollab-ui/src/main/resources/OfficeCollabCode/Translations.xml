@@ -63,6 +63,7 @@ officecollab.inFrameContent.loading=Loading OnlyOffice...
 officecollab.inFrameContent.onPage=on page
 officecollab.embed.save=Save
 officecollab.embed.fullscreen=Full screen
+officecollab.embed.edit=Edit
 officecollab.macro.fileMissing=Please set the file parameter, e.g. {{officecollab file="Report.docx"/}}.
 officecollab.macro.notFound=Attachment not found: {0}
 officecollab.macro.placeholder=ONLYOFFICE document: {0} (shown when viewing the page)

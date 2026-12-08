@@ -63,6 +63,7 @@ officecollab.inFrameContent.loading=ONLYOFFICE wird geladen …
 officecollab.inFrameContent.onPage=auf Seite
 officecollab.embed.save=Speichern
 officecollab.embed.fullscreen=Vollbild
+officecollab.embed.edit=Bearbeiten
 officecollab.macro.fileMissing=Bitte den Parameter file angeben, z. B. {{officecollab file="Bericht.docx"/}}.
 officecollab.macro.notFound=Anhang nicht gefunden: {0}
 officecollab.macro.placeholder=ONLYOFFICE-Dokument: {0} (wird beim Ansehen der Seite angezeigt)

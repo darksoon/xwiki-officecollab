@@ -266,7 +266,7 @@
   #set ($height = "${height}px")
 #end
 #if ($file.trim() == '')
-  {{error}}$services.localization.render('officecollab.macro.fileMissing'){{/error}}
+  {{error}}$services.localization.render('officecollab.macro.fileMissing', 'xwiki/2.1', []){{/error}}
 #else
   #if ("$!fileParam.class.simpleName" == 'AttachmentReference')
     #set ($attachRef = $fileParam)
@@ -275,7 +275,7 @@
   #end
   #set ($target = $xwiki.getDocument($attachRef.parent))
   #if (!$target || !$target.getAttachment($attachRef.name))
-    {{error}}$services.localization.render('officecollab.macro.notFound', [$file]){{/error}}
+    {{error}}$services.localization.render('officecollab.macro.notFound', 'xwiki/2.1', [$file]){{/error}}
   #else
     #set ($params = {
       'document': $services.model.serialize($attachRef.parent, 'default'),
@@ -283,14 +283,17 @@
       'xpage': 'plain',
       'embed': '1'
     })
-    #if ("$!wikimacro.parameters.mode" == 'view')
-      #set ($discard = $params.put('mode', 'view'))
+    ## The document always opens in the viewer. With mode=edit (default) users who may edit get an Edit button, so
+    ## viewing a page does not start an editing session. mode=view is only about presentation, not a permission.
+    #set ($discard = $params.put('mode', 'view'))
+    #if ("$!wikimacro.parameters.mode" != 'view')
+      #set ($discard = $params.put('editable', '1'))
     #end
     #set ($url = $xwiki.getURL('OfficeCollabCode.XooEdit', 'view', $escapetool.url($params)))
     #if ($xcontext.action == 'view')
       {{html clean="false"}}
       &lt;div class="officecollab-embed" style="width: 100%; height: $height; margin: 1em 0;"&gt;
-        &lt;iframe src="$escapetool.xml($url)" title="$escapetool.xml($attachRef.name)"
+        &lt;iframe src="$escapetool.xml($url)" title="$escapetool.xml($attachRef.name).replace('{', '&amp;#123;')"
           style="width: 100%; height: 100%; border: 1px solid #ddd; border-radius: 4px;" allowfullscreen&gt;&lt;/iframe&gt;
       &lt;/div&gt;
       {{/html}}
@@ -298,10 +301,13 @@
       ## In the editor, previews and exports only show a placeholder: an editing session must not start there.
       #set ($fullParams = $params.clone())
       #set ($discard = $fullParams.remove('embed'))
+      #if ($fullParams.remove('editable'))
+        #set ($discard = $fullParams.remove('mode'))
+      #end
       #set ($fullUrl = $xwiki.getURL('OfficeCollabCode.XooEdit', 'view', $escapetool.url($fullParams)))
       {{html clean="false"}}
       &lt;div class="officecollab-embed box infomessage"&gt;
-        $escapetool.xml($services.localization.render('officecollab.macro.placeholder', [$attachRef.name]))
+        $escapetool.xml($services.localization.render('officecollab.macro.placeholder', [$attachRef.name])).replace('{', '&amp;#123;')
         &lt;a href="$escapetool.xml($fullUrl)"&gt;$escapetool.xml($services.localization.render('officecollab.macro.open'))&lt;/a&gt;
       &lt;/div&gt;
       {{/html}}

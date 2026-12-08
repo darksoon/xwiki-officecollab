@@ -124,7 +124,9 @@
       #set ($mode = 'view')
     #end
   #end
-  #if ($services.officecollab.isViewOnly() || "$!request.mode" == 'view')
+  #set ($modeBeforeView = $mode)
+  #set ($requestedView = "$!request.mode" == 'view')
+  #if ($services.officecollab.isViewOnly() || $requestedView)
     #set ($mode = 'view')
   #end
   #set ($embedded = "$!request.embed" == '1')
@@ -140,7 +142,7 @@
   &lt;html id="ooFrame" lang="$escapetool.xml($xwiki.getLocalePreference())"&gt;
     &lt;head&gt;
       &lt;meta http-equiv="Content-Type" content="text/html; charset=UTF-8"&gt;
-      &lt;title&gt;${currentAction}$escapetool.xml($filename)&lt;/title&gt;
+      &lt;title&gt;${currentAction}$escapetool.xml($filename).replace('{', '&amp;#123;')&lt;/title&gt;
       #template('stylesheets.vm')
       #template('javascript.vm')
 
@@ -212,7 +214,7 @@
               #end
               &lt;td style="vertical-align: middle"&gt;
                 &lt;strong&gt;$currentAction&lt;/strong&gt;
-                &lt;em&gt;$escapetool.xml($filename)&lt;/em&gt;
+                &lt;em&gt;$escapetool.xml($filename).replace('{', '&amp;#123;')&lt;/em&gt;
                 #if (!$embedded)
                 $escapetool.xml($services.localization.render('officecollab.inFrameContent.onPage'))
                 &lt;a href="${docu.URL}#Attachments" title="$escapetool.xml($services.localization.render('cancel'))"&gt;$escapetool.xml($docu.translatedDocument.plainTitle)&lt;/a&gt;
@@ -229,7 +231,7 @@
                   #elseif ($mode == 'convExists')
                     &lt;input id="button-ecv" class="btn btn-success" type="submit"
                       value="$escapetool.xml($services.localization.render('officecollab.inFrameContent.editConvertibleVersion.value'))"
-                      title="$escapetool.xml($services.localization.render('officecollab.inFrameContent.editConvertibleVersion.title', [$fileType, $convFiles]))"
+                      title="$escapetool.xml($services.localization.render('officecollab.inFrameContent.editConvertibleVersion.title', [$fileType, $convFiles])).replace('{', '&amp;#123;')"
                     /&gt;
                     &lt;select id="cnv-format"&gt;
                       #foreach ($fileType in $convFiles)
@@ -249,8 +251,21 @@
                     &lt;/select&gt;
                   #end
                   #if ($embedded)
-                    #set ($fullUrl = $xwiki.getURL('OfficeCollabCode.XooEdit', 'view', $escapetool.url({
-                      'document': $services.model.serialize($docu.documentReference, 'default'), 'filename': $filename, 'xpage': 'plain'})))
+                    #set ($editable = $requestedView &amp;&amp; "$!request.editable" == '1' &amp;&amp; $modeBeforeView == 'edit'
+                      &amp;&amp; !$services.officecollab.isViewOnly() &amp;&amp; $docu.hasAccessLevel('edit'))
+                    #set ($baseParams = {'document': $services.model.serialize($docu.documentReference, 'default'),
+                      'filename': $filename, 'xpage': 'plain'})
+                    #if ($editable)
+                      #set ($editParams = $baseParams.clone())
+                      #set ($discard = $editParams.put('embed', '1'))
+                      #set ($editUrl = $xwiki.getURL('OfficeCollabCode.XooEdit', 'view', $escapetool.url($editParams)))
+                      &lt;a class="btn btn-primary btn-sm" href="$escapetool.xml($editUrl)"&gt;$escapetool.xml($services.localization.render('officecollab.embed.edit'))&lt;/a&gt;
+                    #end
+                    #set ($fullParams = $baseParams.clone())
+                    #if ($requestedView &amp;&amp; !$editable)
+                      #set ($discard = $fullParams.put('mode', 'view'))
+                    #end
+                    #set ($fullUrl = $xwiki.getURL('OfficeCollabCode.XooEdit', 'view', $escapetool.url($fullParams)))
                     &lt;a class="btn btn-default btn-sm" target="_top" href="$escapetool.xml($fullUrl)"&gt;$escapetool.xml($services.localization.render('officecollab.embed.fullscreen'))&lt;/a&gt;
                   #else
                   &lt;input id="button-cancel" class="btn btn-default" type="submit" name="action_cancel" value="$escapetool.xml($services.localization.render('cancel'))" data-redirect-to="${docu.URL}#Attachments" /&gt;

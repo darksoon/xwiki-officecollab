@@ -118,11 +118,15 @@ Attachments are untouched; nothing else needs to be migrated.
 * `file`: an attachment of the current page or a full reference `Space.Page@file`. In the WYSIWYG editor the macro
   dialog offers an attachment picker.
 * `height`: e.g. `600px` (default), `80vh`.
-* `mode`: `edit` (default) or `view`. Users without edit right on the page always get the viewer.
+* `mode`: `edit` (default) or `view`.
 
-The editor is shown when the page is viewed. Several users on the page edit together; changes are saved
-automatically when everyone has left, or with the *Save* button. *Full screen* opens the normal editor. In the page
-editor and in exports only a placeholder with a link is shown.
+The document opens in the viewer when the page is viewed, so just reading a page never starts an editing session.
+With `mode="edit"`, users who may edit the attachment get an *Edit* button that switches the frame to the editor;
+several users then edit together. Changes are saved automatically when everyone has left, or with *Save*.
+*Full screen* opens the normal editor. In the page editor and in exports only a placeholder with a link is shown.
+
+`mode="view"` only hides the *Edit* button; it is not a permission. Whether someone can edit is always decided by
+their edit right on the page that holds the attachment.
 
 ## Updates
 
