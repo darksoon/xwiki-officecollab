@@ -17,6 +17,7 @@ most of this code.
 * "New document / spreadsheet / presentation" buttons below the attachment list
 * Saving creates a new attachment version in XWiki
 * Optional: open everything read-only (viewer mode)
+* `{{officecollab}}` macro: show and co-edit a document directly inside a wiki page
 * German, English and French UI
 
 ## Differences from the original
