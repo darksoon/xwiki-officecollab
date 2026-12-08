@@ -25,7 +25,7 @@ jobs:
           mvn -B -s .github/settings.xml clean install
           -Dxwiki.revapi.skip=true -Dxwiki.enforcer.skip=true -Dxwiki.checkstyle.skip=true
           -Dxwiki.spoon.skip=true -Djacoco.skip=true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: officecollab-xip
           path: officecollab-xip/target/*.xip
