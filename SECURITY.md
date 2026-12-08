@@ -1,3 +1,5 @@
 # Security Policy
 
-The security policy that applies to all the [XWiki Pro extensions](https://store.xwiki.com) is detailed on the following document: https://store.xwiki.com/xwiki/bin/view/Store/SecurityPolicy/ .
+Please report vulnerabilities in this fork privately via GitHub's "Report a vulnerability" (Security tab).
+Issues that also affect the original application should additionally be reported to XWiki SAS:
+https://store.xwiki.com/xwiki/bin/view/Store/SecurityPolicy/

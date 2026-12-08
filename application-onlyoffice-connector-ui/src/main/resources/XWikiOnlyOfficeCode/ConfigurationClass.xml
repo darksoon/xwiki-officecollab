@@ -551,7 +551,7 @@ jQuery(form).find('input:visible, textarea:visible, select:visible').removeAttr(
       </serverSecret>
     </class>
     <property>
-      <authorizationHeader>AuthorizationForXWikiDemo</authorizationHeader>
+      <authorizationHeader>AuthorizationJwt</authorizationHeader>
     </property>
     <property>
       <conversion>force</conversion>
@@ -563,10 +563,10 @@ jQuery(form).find('input:visible, textarea:visible, select:visible').removeAttr(
       <enableRealtime>1</enableRealtime>
     </property>
     <property>
-      <onlyOfficeServer>https://onlyoffice.xwiki.com</onlyOfficeServer>
+      <onlyOfficeServer/>
     </property>
     <property>
-      <serverSecret>jwt_xwiki_demo</serverSecret>
+      <serverSecret/>
     </property>
   </object>
 </xwikidoc>

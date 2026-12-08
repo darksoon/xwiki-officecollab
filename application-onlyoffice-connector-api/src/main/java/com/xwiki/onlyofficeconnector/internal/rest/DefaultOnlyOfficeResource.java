@@ -78,7 +78,9 @@ public class DefaultOnlyOfficeResource implements OnlyOfficeResource
             DocumentReference documentReference = attachmentReference.getDocumentReference();
             XWikiDocument doc = xcontext.getWiki().getDocument(documentReference, xcontext);
             XWikiAttachment attachment = doc.getAttachment(attachmentReference.getName());
-
+            if (attachment == null) {
+                return Response.status(Response.Status.NOT_FOUND).build();
+            }
             return Response.ok().entity(attachment.getContentInputStream(xcontext))
                 .type(attachment.getMimeType()).build();
         } catch (SecurityException ex) {

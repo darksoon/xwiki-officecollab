@@ -37,6 +37,9 @@
   <syntaxId>xwiki/2.1</syntaxId>
   <hidden>true</hidden>
   <content>{{velocity}}
+## Serialize a value as a JavaScript string literal that can neither close the surrounding script element nor the
+## wiki macro the page is rendered in.
+#macro (ooJsString $value)$jsontool.serialize("$!value").replace('{', '\u007b').replace('&lt;', '\u003c')#end
 #set ($OO_SERVER = $services.onlyoffice.getOnlyOfficeServer())
 #set ($ALLOW_REALTIME = $services.onlyoffice.isRealtimeEnabled())
 #set ($OO_CONVERSION = $services.onlyoffice.getConversionOption())
@@ -66,7 +69,9 @@
     #set ($filename = $request.filename)
     #set ($fileType = $filename.substring($filename.lastIndexOf('.')))
     #set ($attachment = $docu.getAttachment($request.filename))
-    #if (!$attachment &amp;&amp; "$!request.new" == '1' &amp;&amp; $EDITABLE_FILETYPES.contains($fileType))
+    #if (!$attachment &amp;&amp; "$!request.new" == '1' &amp;&amp; $EDITABLE_FILETYPES.contains($fileType)
+      &amp;&amp; $docu.hasAccessLevel('edit') &amp;&amp; $services.csrf.isTokenValid("$!request.form_token")
+      &amp;&amp; !$filename.matches('(?s).*[/\\\p{Cntrl}].*') &amp;&amp; $filename.length() &lt;= 255)
       ## Get the empty example file corresponding to the current locale.
       #set ($templatesDoc = $xwiki.getDocument('XWikiOnlyOfficeCode.Templates'))
       #set ($emptyAttachment = $templatesDoc.getAttachment("empty_${xcontext.locale}${fileType}"))
@@ -128,10 +133,10 @@
   #end
   {{html clean=false}}
   &lt;!DOCTYPE html&gt;
-  &lt;html id="ooFrame" lang="$xwiki.getLocalePreference()"&gt;
+  &lt;html id="ooFrame" lang="$escapetool.xml($xwiki.getLocalePreference())"&gt;
     &lt;head&gt;
       &lt;meta http-equiv="Content-Type" content="text/html; charset=UTF-8"&gt;
-      &lt;title&gt;${currentAction}$escapetool.xml($request.filename)&lt;/title&gt;
+      &lt;title&gt;${currentAction}$escapetool.xml($filename)&lt;/title&gt;
       #template('stylesheets.vm')
       #template('javascript.vm')
 
@@ -164,29 +169,29 @@
         #end
         require(["$services.webjars.url('de.homelab.onlyoffice-connector:application-onlyoffice-connector-webjar', 'xwiki-onlyoffice.js', { 'cb': 'dateOfToday'})".replace('dateOfToday', new Date().getTime())], function (oojs) {
           oojs({
-            ATTACH_URL: "${instanceUrl}${attachUrl}",
-            ATTACH_REF: "${serializedAttachRef}",
-            CONVERSION: "$OO_CONVERSION",
+            ATTACH_URL: #ooJsString("${instanceUrl}${attachUrl}"),
+            ATTACH_REF: #ooJsString("${serializedAttachRef}"),
+            CONVERSION: #ooJsString("$OO_CONVERSION"),
             NETFLUX_WEBSOCKET: $jsontool.serialize($services.websocket.url('netflux')),
             NETFLUX_CLIENT: $jsontool.serialize($services.webjars.url('org.xwiki.contrib:netflux-websocket-webjar', 'netflux-client.min.js')),
-            CHANNEL_REST: "${services.rest.url($docu.documentReference)}/channels",
+            CHANNEL_REST: #ooJsString("${services.rest.url($docu.documentReference)}/channels"),
             // Realtime
             ALLOW_REALTIME: $!ALLOW_REALTIME,
-            OOAPI_PATH: "${OO_SERVER}/web-apps/apps/api/documents/api.js",
-            GETTOKEN_URL: "$xwiki.getURL('XWikiOnlyOfficeCode.GetToken', 'get')",
-            AUTH_HEADER: "$OO_AUTH_HEADER",
+            OOAPI_PATH: #ooJsString("${OO_SERVER}/web-apps/apps/api/documents/api.js"),
+            GETTOKEN_URL: #ooJsString("$xwiki.getURL('XWikiOnlyOfficeCode.GetToken', 'get')"),
+            AUTH_HEADER: #ooJsString("$OO_AUTH_HEADER"),
             // services.rest.url() doesn't work with an attachment ref
-            REST_DOC_URL: "$services.rest.url($docu.documentReference)",
+            REST_DOC_URL: #ooJsString("$services.rest.url($docu.documentReference)"),
 
-            DOC_REFERENCE: "$docu.documentReference",
-            FILENAME: "$filename",
-            CREATION_DATE: "$datetool",
-            USERNAME: "$xcontext.user",
-            USERPRETTYNAME: "$xwiki.getUserName($xcontext.user, false)",
-            CANEDIT: "$canEdit",
-            LANG: "$xcontext.locale",
-            CSRF_TOKEN: "$services.csrf.token",
-            DOCU_VIEW_URL: "$docu.URL"
+            DOC_REFERENCE: #ooJsString("$docu.documentReference"),
+            FILENAME: #ooJsString("$filename"),
+            CREATION_DATE: #ooJsString("$datetool"),
+            USERNAME: #ooJsString("$xcontext.user"),
+            USERPRETTYNAME: #ooJsString("$xwiki.getUserName($xcontext.user, false)"),
+            CANEDIT: #ooJsString("$canEdit"),
+            LANG: #ooJsString("$xcontext.locale"),
+            CSRF_TOKEN: #ooJsString("$services.csrf.token"),
+            DOCU_VIEW_URL: #ooJsString("$docu.URL")
           });
         });
       &lt;/script&gt;
@@ -201,9 +206,9 @@
               &lt;/td&gt;
               &lt;td style="vertical-align: middle"&gt;
                 &lt;strong&gt;$currentAction&lt;/strong&gt;
-                &lt;em&gt;$request.filename&lt;/em&gt;
+                &lt;em&gt;$escapetool.xml($filename)&lt;/em&gt;
                 $escapetool.xml($services.localization.render('xoo.inFrameContent.onPage'))
-                &lt;a href="${docu.URL}#Attachments" title="$escapetool.xml($services.localization.render('cancel'))"&gt;$docu.displayTitle&lt;/a&gt;
+                &lt;a href="${docu.URL}#Attachments" title="$escapetool.xml($services.localization.render('cancel'))"&gt;$escapetool.xml($docu.plainTitle)&lt;/a&gt;
               &lt;/td&gt;
               &lt;td style="text-align: right; vertical-align: middle"&gt;
                 &lt;form id="buttonsForm" onsubmit="return false;"&gt;
@@ -502,6 +507,8 @@
                 'document': fullName,
                 'filename': fileName,
                 'new': 1,
+                'form_token': $('meta[name="form_token"]').attr('content')
+                  || document.documentElement.getAttribute('data-xwiki-form-token') || '',
                 'xpage': 'plain'
               });
               var href = new XWiki.Document('XooEdit', 'XWikiOnlyOfficeCode').getURL('view', queryString)

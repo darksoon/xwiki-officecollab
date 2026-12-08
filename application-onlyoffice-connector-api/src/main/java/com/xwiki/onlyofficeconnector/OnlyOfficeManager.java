@@ -22,7 +22,7 @@ package com.xwiki.onlyofficeconnector;
 
 import java.util.Map;
 
-import org.primeframework.jwt.domain.JWT;
+import io.fusionauth.jwt.domain.JWT;
 import org.xwiki.component.annotation.Role;
 import org.xwiki.stability.Unstable;
 

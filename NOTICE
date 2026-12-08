@@ -1,0 +1,7 @@
+This product is a modified version of the XWiki OnlyOffice Connector,
+Copyright (c) XWiki SAS and contributors, licensed under the GNU LGPL 2.1.
+Original source: https://github.com/xwikisas/application-onlyoffice-connector (tag application-onlyoffice-connector-2.6.6)
+
+Modifications (2026-12): license check removed, groupId changed, output escaping and
+CSRF protection in XooEdit, JWT claim restriction/binding/expiry, JWT library replaced
+by fusionauth-jwt, demo defaults removed. See git history for details.

@@ -136,7 +136,7 @@ public class DefaultAttachmentFormatResource extends ModifiablePageResource impl
 
         AttachmentReference attachmentReference = new AttachmentReference(attachmentName, docRef);
         if (!authorizationManager.hasAccess(Right.EDIT, attachmentReference)) {
-            throw new WebApplicationException(Response.Status.UNAUTHORIZED);
+            throw new WebApplicationException(Response.Status.FORBIDDEN);
         }
         try {
             attachmentFormatManager.convertAndSave(attachmentReference, format, file);
