@@ -37,12 +37,45 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    env:
+      MVN_FLAGS: >-
+        -B -s .github/settings.xml -Dxwiki.revapi.skip=true -Dxwiki.enforcer.skip=true
+        -Dxwiki.checkstyle.skip=true -Dxwiki.spoon.skip=true -Djacoco.skip=true
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v4
         with:
-          name: officecollab-xip
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Check out the extension repository (gh-pages)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          url="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git ls-remote --exit-code --heads "$url" gh-pages >/dev/null; then
+            git clone --depth 1 --branch gh-pages "$url" pages
+          else
+            mkdir pages && git -C pages init -b gh-pages && git -C pages remote add origin "$url"
+          fi
+      - name: Set the version from the tag
+        run: mvn $MVN_FLAGS versions:set -DnewVersion="${GITHUB_REF_NAME#v}" -DgenerateBackupPoms=false -DprocessAllModules=true
+      - name: Build and deploy to the extension repository
+        run: mvn $MVN_FLAGS -DskipTests -DaltDeploymentRepository=officecollab::file://$PWD/pages/maven clean deploy
+      - name: Publish the extension repository
+        run: |
+          cp .github/pages/index.html pages/index.html
+          touch pages/.nojekyll
+          cd pages
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Publish ${GITHUB_REF_NAME}"
+          git push origin gh-pages
       - name: Checksums
-        run: sha256sum *.xip > SHA256SUMS
+        run: |
+          cp officecollab-xip/target/*.xip .
+          sha256sum *.xip > SHA256SUMS
       - uses: softprops/action-gh-release@v3
         with:
           files: |

@@ -44,6 +44,9 @@ most of this code.
 
 ## Installation
 
+The easiest way is to add the OfficeCollab extension repository (see [Updates](#updates)) and install
+**OfficeCollab** from the Extension Manager. Without it:
+
 1. Download `officecollab-xip-<version>.xip` from the [releases](../../releases) (or build it, see below).
 2. Unzip it into `<XWiki permanent directory>/data/extension/repository/` and restart XWiki.
 3. Administration → Extensions → search **OfficeCollab** → install (on the whole farm if you use sub-wikis).
@@ -103,6 +106,22 @@ Attachments are untouched; nothing else needs to be migrated.
 * The `OfficeCollabCode` pages are protected by XWiki's extension page protection (`extension.xar.protection`); keep it
   enabled so that only administrators can change the configuration and scripts.
 
+## Updates
+
+Every release is also published to a Maven repository on GitHub Pages:
+`https://darksoon.github.io/xwiki-officecollab/maven/`. Add it to `xwiki.properties`. Setting
+`extension.repositories` replaces the built-in list, so repeat the default repositories:
+
+```
+extension.repositories = maven-xwiki:maven:https://nexus.xwiki.org/nexus/content/groups/public/
+extension.repositories = store.xwiki.com:xwiki:https://store.xwiki.com/xwiki/rest/
+extension.repositories = extensions.xwiki.org:xwiki:https://extensions.xwiki.org/xwiki/rest/
+extension.repositories = officecollab:maven:https://darksoon.github.io/xwiki-officecollab/maven/
+```
+
+After a restart, Administration → Extensions → *Check for updates* lists new OfficeCollab versions, and they are
+installed with one click. Your settings are kept on upgrade.
+
 ## Building
 
 ```
@@ -111,7 +130,8 @@ mvn clean install
 
 Needs Java 17 and the XWiki Maven repositories (see `.github/settings.xml`). The package is
 `officecollab-xip/target/officecollab-xip-<version>.xip`. Every push is built and tested by GitHub Actions; tags
-`v*` publish a release with the `.xip` attached.
+`v*` publish a release with the `.xip` attached and update the extension repository. To release, push a tag
+such as `v1.0.1`; the version is taken from the tag.
 
 ## License
 
