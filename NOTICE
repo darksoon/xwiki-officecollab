@@ -1,7 +1,13 @@
+OfficeCollab for XWiki
+Copyright (c) 2026 darksoon and contributors.
+
 This product is a modified version of the XWiki OnlyOffice Connector,
 Copyright (c) XWiki SAS and contributors, licensed under the GNU LGPL 2.1.
-Original source: https://github.com/xwikisas/application-onlyoffice-connector (tag application-onlyoffice-connector-2.6.6)
+Original source: https://github.com/xwikisas/application-onlyoffice-connector
+(tag application-onlyoffice-connector-2.6.6)
 
-Modifications (2026-12): license check removed, groupId changed, output escaping and
-CSRF protection in XooEdit, JWT claim restriction/binding/expiry, JWT library replaced
-by fusionauth-jwt, demo defaults removed. See git history for details.
+Modifications (December 2026): license check removed; renamed (packages, wiki space,
+REST paths, script service); output escaping and CSRF protection in the editor page;
+editor tokens built on the server, download tokens bound to the requested URL;
+fusionauth-jwt instead of prime-jwt; demo defaults removed; viewer-only and XWiki URL
+settings; translated page title; German translation completed; unit tests and CI.

@@ -1,0 +1,11 @@
+<settings><profiles><profile><id>xwiki</id>
+<repositories>
+ <repository><id>xwiki-releases</id><url>https://nexus.xwiki.org/nexus/content/groups/public/</url><snapshots><enabled>false</enabled></snapshots></repository>
+ <repository><id>xwikisas-store</id><url>https://nexus.xwiki.com/nexus/content/repositories/public-store-releases/</url><snapshots><enabled>false</enabled></snapshots></repository>
+ <repository><id>xwikisas-public</id><url>https://nexus.xwiki.com/nexus/content/groups/public/</url><snapshots><enabled>false</enabled></snapshots></repository>
+</repositories>
+<pluginRepositories>
+ <pluginRepository><id>xwiki-plugins</id><url>https://nexus.xwiki.org/nexus/content/groups/public/</url><snapshots><enabled>false</enabled></snapshots></pluginRepository>
+ <pluginRepository><id>xwikisas-plugins</id><url>https://nexus.xwiki.com/nexus/content/groups/public/</url><snapshots><enabled>false</enabled></snapshots></pluginRepository>
+</pluginRepositories></profile></profiles>
+<activeProfiles><activeProfile>xwiki</activeProfile></activeProfiles></settings>

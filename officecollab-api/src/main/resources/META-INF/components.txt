@@ -1,0 +1,7 @@
+de.darksoon.officecollab.internal.DefaultAttachmentFormatManager
+de.darksoon.officecollab.internal.DefaultOnlyOfficeManager
+de.darksoon.officecollab.internal.rest.DefaultAttachmentFormatResource
+de.darksoon.officecollab.internal.rest.DefaultOnlyOfficeResource
+de.darksoon.officecollab.script.OnlyOfficeScriptService
+de.darksoon.officecollab.internal.configuration.DefaultOnlyOfficeConfiguration
+de.darksoon.officecollab.internal.configuration.OnlyOfficeConfigurationSource

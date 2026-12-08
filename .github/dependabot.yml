@@ -1,0 +1,24 @@
+version: 2
+registries:
+  xwiki-public:
+    type: maven-repository
+    url: https://nexus.xwiki.org/nexus/content/groups/public/
+  xwikisas-public:
+    type: maven-repository
+    url: https://nexus.xwiki.com/nexus/content/groups/public/
+updates:
+  - package-ecosystem: maven
+    directory: /
+    registries: [xwiki-public, xwikisas-public]
+    schedule:
+      interval: weekly
+    ignore:
+      # The XWiki platform version is the minimum supported version, not something to keep current.
+      - dependency-name: "org.xwiki.commons:*"
+      - dependency-name: "org.xwiki.rendering:*"
+      - dependency-name: "org.xwiki.platform:*"
+      - dependency-name: "com.xwiki.parent:*"
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

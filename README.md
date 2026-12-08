@@ -1,48 +1,60 @@
-# OnlyOffice Connector for XWiki – Community Fork
+# OfficeCollab for XWiki
 
-Unofficial community fork of the LGPL-2.1 licensed
-[XWiki OnlyOffice Connector](https://github.com/xwikisas/application-onlyoffice-connector) (based on release 2.6.6).
-It is **not** affiliated with or endorsed by XWiki SAS or Ascensio System SIA. "XWiki" and "ONLYOFFICE" are
-trademarks of their respective owners.
+Real-time co-editing of Word, Excel and PowerPoint attachments in [XWiki](https://www.xwiki.org) with your own
+[ONLYOFFICE Docs](https://github.com/ONLYOFFICE/DocumentServer) server.
 
-Edit and co-edit Word, Excel and PowerPoint attachments (docx/xlsx/pptx, odt/ods/odp, conversion of older formats)
-directly in XWiki with your own [ONLYOFFICE Docs](https://github.com/ONLYOFFICE/DocumentServer) server.
-
-If you need commercial support, consider the original application from the
+OfficeCollab is an independent, LGPL-2.1 licensed fork of the
+[XWiki OnlyOffice Connector](https://github.com/xwikisas/application-onlyoffice-connector) 2.6.6 by XWiki SAS.
+It is **not** affiliated with or endorsed by XWiki SAS or Ascensio System SIA; "XWiki" and "ONLYOFFICE" are
+trademarks of their respective owners. If you need commercial support, consider the original application from the
 [XWiki store](https://store.xwiki.com/xwiki/bin/view/Extension/OnlyOfficeConnector) – it funds the people who wrote
-this code.
+most of this code.
 
-## Differences from upstream 2.6.6
+## Features
 
-* No license check (the licensing dependency and the admin-page license block were removed). Everything else in the
-  user-facing feature set is unchanged.
-* Maven groupId `de.homelab.onlyoffice-connector`, so it can be told apart from the original.
-* Hardening:
-  * All request and document values rendered by the editor page are escaped for their context (HTML, JavaScript,
-    wiki syntax).
-  * Creating a new file requires edit right and a valid CSRF token; file names with path separators or control
-    characters are refused.
-  * Editor tokens are only signed for an editor configuration whose document URL points to the requested
-    attachment on this wiki, and they expire after 24 hours.
-  * Download endpoints only accept a Document Server token issued for exactly the requested URL.
-  * JWT library switched from the unmaintained `prime-jwt` to `fusionauth-jwt`.
-  * The shipped configuration no longer points to the public demo server or contains a demo secret.
-  * Missing attachments return 404, missing edit right returns 403.
+* Edit docx/xlsx/pptx (and odt/ods/odp) attachments in the browser, several users at the same time
+* View PDF and other formats, convert legacy formats (doc, xls, ppt, rtf, …) for editing
+* "New document / spreadsheet / presentation" buttons below the attachment list
+* Saving creates a new attachment version in XWiki
+* Optional: open everything read-only (viewer mode)
+* German, English and French UI
+
+## Differences from the original
+
+* No license check, own identifiers (`de.darksoon.officecollab`, wiki space `OfficeCollabCode`, REST path
+  `/rest/officecollab/…`, script service `$services.officecollab`). It can be installed next to the original, but
+  you would normally replace it (see *Migrating* below).
+* Security hardening:
+  * All values rendered by the editor page are escaped for their context (HTML, JavaScript, wiki syntax). This also
+    fixes pages with dots or quotes in their name (upstream #60, #87).
+  * Creating a file requires edit right and a CSRF token; unsafe file names are refused.
+  * The editor token is built on the server: download URL, permissions, user and co-editing key come from XWiki,
+    not from the browser. Readers only ever get view tokens. Tokens expire after 24 hours.
+  * Download endpoints only accept a Document Server token issued for exactly the requested URL (no path
+    traversal, no other host).
+  * New setting *XWiki URL as seen by the Document Server* so forged `Host` headers have no effect.
+  * `fusionauth-jwt` instead of the unmaintained `prime-jwt`; no demo server or demo secret shipped.
+* Page title shown in the current language (upstream #16), global viewer-only option (upstream #108).
+
+## Requirements
+
+* XWiki 15.10 or newer (tested with 17.10.15)
+* ONLYOFFICE Docs 8.x–10.x (tested with Community Edition 10.0.0), JWT enabled
+* Browsers must reach the Document Server; the Document Server must reach XWiki
 
 ## Installation
 
-1. Build: `mvn clean install` (needs the XWiki and XWiki SAS Maven repositories; see `pom.xml`). The installable
-   package is `application-onlyoffice-connector-xip/target/*.xip`.
-2. Unzip the `.xip` into `<permanent directory>/data/extension/repository/` of your XWiki instance and restart it.
-3. Install `de.homelab.onlyoffice-connector:application-onlyoffice-connector-ui` from the Extension Manager
-   (Administration → Extensions → search "OnlyOffice Connector (Community Fork)").
-4. Configure under Administration → Other → OnlyOffice Connector:
-   * **OnlyOffice server**: URL of your Document Server as reachable from browsers.
-   * **Server secret**: the Document Server `JWT_SECRET`.
-   * **Authorization header**: must match the Document Server `JWT_HEADER` (default here `AuthorizationJwt`; do not
-     use `Authorization`, XWiki would treat it as a login attempt).
+1. Download `officecollab-xip-<version>.xip` from the [releases](../../releases) (or build it, see below).
+2. Unzip it into `<XWiki permanent directory>/data/extension/repository/` and restart XWiki.
+3. Administration → Extensions → search **OfficeCollab** → install (on the whole farm if you use sub-wikis).
+4. Administration → Other → **OfficeCollab**:
+   * *OnlyOffice server*: URL of the Document Server as reachable from browsers.
+   * *XWiki URL as seen by the Document Server*: e.g. `https://wiki.example.com` (with context path, if any).
+   * *Server secret*: the Document Server `JWT_SECRET`.
+   * *Authorization header*: must match `JWT_HEADER` of the Document Server. Use `AuthorizationJwt`, not
+     `Authorization` (XWiki would treat it as a login attempt).
 
-### Document Server
+### Document Server (docker compose)
 
 ```yaml
 onlyoffice:
@@ -55,7 +67,7 @@ onlyoffice:
 ```
 
 Saving happens in the browser (download from the Document Server, upload to XWiki), so the Document Server must send
-CORS headers for the XWiki origin, e.g. with a small proxy in front of it (Caddy):
+CORS headers for the XWiki origin, e.g. with a small Caddy proxy in front of it:
 
 ```
 :8081 {
@@ -72,11 +84,35 @@ CORS headers for the XWiki origin, e.g. with a small proxy in front of it (Caddy
 }
 ```
 
-Alternatively use the nginx snippet `onlyoffice-documentserver-docservice.conf`. Serve XWiki and the Document Server
-over HTTPS in production (both, or browsers block mixed content).
+Alternatively use the nginx snippet `onlyoffice-documentserver-docservice.conf`. In production serve both XWiki and
+the Document Server over HTTPS (browsers block mixed content).
 
-Tested with XWiki 17.10.15 and ONLYOFFICE Docs Community 10.0.0.
+### Migrating from the original connector
+
+1. Note your settings (server, secret, header), then uninstall *OnlyOffice Connector Application* in the Extension
+   Manager.
+2. Install OfficeCollab and enter the settings again (Administration → Other → OfficeCollab).
+
+Attachments are untouched; nothing else needs to be migrated.
+
+### Notes
+
+* ONLYOFFICE Docs Community Edition allows 20 simultaneous editor connections.
+* Pages whose name contains `/` need `encodedSolidusHandling="passthrough"` (or `decode`) on the Tomcat connector for
+  saving through the XWiki REST API (upstream #20).
+* The `OfficeCollabCode` pages are protected by XWiki's extension page protection (`extension.xar.protection`); keep it
+  enabled so that only administrators can change the configuration and scripts.
+
+## Building
+
+```
+mvn clean install
+```
+
+Needs Java 17 and the XWiki Maven repositories (see `.github/settings.xml`). The package is
+`officecollab-xip/target/officecollab-xip-<version>.xip`. Every push is built and tested by GitHub Actions; tags
+`v*` publish a release with the `.xip` attached.
 
 ## License
 
-LGPL 2.1, see [LICENSE](LICENSE). Modifications are listed above and in [NOTICE](NOTICE).
+LGPL 2.1, see [LICENSE](LICENSE). Changes compared to the original are listed in [NOTICE](NOTICE) and the git history.

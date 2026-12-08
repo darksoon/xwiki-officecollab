@@ -1,0 +1,81 @@
+<?xml version="1.1" encoding="UTF-8"?>
+
+<!--
+ * See the NOTICE file distributed with this work for additional
+ * information regarding copyright ownership.
+ *
+ * This is free software; you can redistribute it and/or modify it
+ * under the terms of the GNU Lesser General Public License as
+ * published by the Free Software Foundation; either version 2.1 of
+ * the License, or (at your option) any later version.
+ *
+ * This software is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public
+ * License along with this software; if not, write to the Free
+ * Software Foundation, Inc., 51 Franklin St, Fifth Floor, Boston, MA
+ * 02110-1301 USA, or see the FSF site: http://www.fsf.org.
+-->
+
+<xwikidoc version="1.5" reference="OfficeCollabCode.Translations" locale="de">
+  <web>OfficeCollabCode</web>
+  <name>Translations</name>
+  <language>de</language>
+  <defaultLanguage>en</defaultLanguage>
+  <translation>1</translation>
+  <creator>xwiki:XWiki.Admin</creator>
+  <parent>OfficeCollabCode.ConfigurationClass</parent>
+  <author>xwiki:XWiki.Admin</author>
+  <contentAuthor>xwiki:XWiki.Admin</contentAuthor>
+  <version>1.1</version>
+  <title>Translations</title>
+  <comment/>
+  <minorEdit>false</minorEdit>
+  <syntaxId>plain/1.0</syntaxId>
+  <hidden>true</hidden>
+  <content>officecollab.extension.name=OfficeCollab
+officecollab.creationButtons.prez.label=Neue Präsentation
+officecollab.creationButtons.sheet.label=Neue Tabelle
+officecollab.creationButtons.text.label=Neues Dokument
+officecollab.creationModal.presentation.title=Name der Präsentation
+officecollab.creationModal.presentation.inputPlaceholder=Präsentation
+officecollab.creationModal.presentation.creationButton=Präsentation erstellen
+officecollab.creationModal.spreadsheet.title=Name der Tabelle
+officecollab.creationModal.spreadsheet.inputPlaceholder=Tabelle
+officecollab.creationModal.spreadsheet.creationButton=Tabelle erstellen
+officecollab.creationModal.document.title=Name des Dokuments
+officecollab.creationModal.document.inputPlaceholder=Dokument
+officecollab.creationModal.document.creationButton=Dokument erstellen
+officecollab.attachments.actions.convert=Mit ONLYOFFICE ansehen/konvertieren
+officecollab.attachments.actions.edit=Mit ONLYOFFICE bearbeiten
+officecollab.attachments.actions.view=In ONLYOFFICE ansehen
+officecollab.attachments.actions.convert.label=Ansehen/Konvertieren
+officecollab.attachments.actions.edit.label=Bearbeiten
+officecollab.attachments.actions.view.label=Ansehen
+officecollab.inFrameContent.convertForEditing.title=Um das Dokument zu bearbeiten, muss es zunächst in ein Microsoft-Office&amp;#8482;-kompatibles Format umgewandelt werden.
+officecollab.inFrameContent.convertForEditing.value=Zum Bearbeiten umwandeln in
+officecollab.inFrameContent.editConvertibleVersion.title=Dieser Dateityp ({0}) kann nicht mit ONLYOFFICE bearbeitet werden, es gibt aber bereits eine bearbeitbare Fassung ({1}). Klicken, um sie zu bearbeiten.
+officecollab.inFrameContent.editConvertibleVersion.value=Fassung bearbeiten
+officecollab.inFrameContent.loading=ONLYOFFICE wird geladen …
+officecollab.inFrameContent.onPage=auf Seite
+officecollab.editor.cancel.confirm=Es gibt ungespeicherte Änderungen. Trotzdem fortfahren?
+officecollab.validation.attachmentExists=Ein Anhang mit dem Namen ({0}) existiert bereits. Bitte einen anderen Namen wählen.
+officecollab.validation.attachmentMissing=Dokument oder Anhang nicht gefunden!
+officecollab.validation.documentMissing=Parameter „document“ fehlt!
+officecollab.validation.filenameMissing=Parameter „filename“ fehlt!
+officecollab.config.conversion.officeServerWarning=Diese XWiki-Instanz ist nicht mit einem Office-Server verbunden. Bitte den Office-Server einrichten oder eine andere Umwandlungsmethode wählen.
+OfficeCollabCode.ConfigurationClass_conversion=Umwandlung von ODF-Dokumenten beim Bearbeiten
+OfficeCollabCode.ConfigurationClass_conversion_force=In ein anderes Dokument umwandeln
+OfficeCollabCode.ConfigurationClass_conversion_onlyoffice=(Beta) Direkt mit ONLYOFFICE
+OfficeCollabCode.ConfigurationClass_conversion_officeServer=(Beta) Direkt mit dem Office-Server
+OfficeCollabCode.ConfigurationClass_serverSecret=Geheimer Schlüssel (JWT-Secret)
+OfficeCollabCode.ConfigurationClass_serverSecret_hint=Das auf dem ONLYOFFICE-Server eingestellte Secret (JWT_SECRET). Damit erstellt XWiki die Tokens.
+OfficeCollabCode.ConfigurationClass_authorizationHeader=Authorization-Header
+OfficeCollabCode.ConfigurationClass_authorizationHeader_hint=Name des HTTP-Headers mit dem Token; muss mit JWT_HEADER des ONLYOFFICE-Servers übereinstimmen (empfohlen: AuthorizationJwt).
+OfficeCollabCode.ConfigurationClass_viewOnly=Alle Dokumente nur zum Ansehen öffnen (Viewer-Modus)
+OfficeCollabCode.ConfigurationClass_xwikiUrl=XWiki-Adresse aus Sicht des Document Servers
+OfficeCollabCode.ConfigurationClass_xwikiUrl_hint=Basis-URL inklusive Kontextpfad (z. B. https://wiki.example.com oder http://xwiki:8080). Daraus wird die Download-Adresse für den Document Server gebaut; gefälschte Host-Header wirken dann nicht. Leer: xwiki.home aus xwiki.cfg, zuletzt die Adresse der Anfrage.</content>
+</xwikidoc>
