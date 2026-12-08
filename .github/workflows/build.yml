@@ -43,7 +43,7 @@ jobs:
           name: officecollab-xip
       - name: Checksums
         run: sha256sum *.xip > SHA256SUMS
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@v3
         with:
           files: |
             *.xip
