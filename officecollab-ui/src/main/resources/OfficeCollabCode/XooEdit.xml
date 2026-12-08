@@ -124,9 +124,10 @@
       #set ($mode = 'view')
     #end
   #end
-  #if ($services.officecollab.isViewOnly())
+  #if ($services.officecollab.isViewOnly() || "$!request.mode" == 'view')
     #set ($mode = 'view')
   #end
+  #set ($embedded = "$!request.embed" == '1')
   #if ($mode == 'edit' &amp;&amp; $docu.hasAccessLevel('edit'))
     #set ($currentAction = "$escapetool.xml($services.localization.render('editing')) ")
     #set ($canEdit = true)
@@ -204,19 +205,25 @@
         &lt;div class="meta-versionSummary metamodifs"&gt;
           &lt;table class="saveBarTable" style="width:100%"&gt;
             &lt;tr style="width:100%"&gt;
+              #if (!$embedded)
               &lt;td style="vertical-align: middle"&gt;
                 &lt;a href="${xwiki.getURL('Main.WebHome')}"&gt;&lt;img src="$xwiki.getSkinFile('logo.svg')"&gt;&lt;/a&gt;
               &lt;/td&gt;
+              #end
               &lt;td style="vertical-align: middle"&gt;
                 &lt;strong&gt;$currentAction&lt;/strong&gt;
                 &lt;em&gt;$escapetool.xml($filename)&lt;/em&gt;
+                #if (!$embedded)
                 $escapetool.xml($services.localization.render('officecollab.inFrameContent.onPage'))
                 &lt;a href="${docu.URL}#Attachments" title="$escapetool.xml($services.localization.render('cancel'))"&gt;$escapetool.xml($docu.translatedDocument.plainTitle)&lt;/a&gt;
+                #end
               &lt;/td&gt;
               &lt;td style="text-align: right; vertical-align: middle"&gt;
                 &lt;form id="buttonsForm" onsubmit="return false;"&gt;
                   #set ($defaultTypes = ['.docx', '.pptx', '.xlsx'])
-                  #if ($mode == 'edit')
+                  #if ($mode == 'edit' &amp;&amp; $embedded)
+                    &lt;input id="button-sac" class="btn btn-primary btn-sm" type="submit" value="$escapetool.xml($services.localization.render('officecollab.embed.save'))" /&gt;
+                  #elseif ($mode == 'edit')
                     &lt;input id="button-sac" class="btn btn-primary" type="submit" value="$services.localization.render('saveandcontinue')" /&gt;
                     &lt;input id="button-sav" class="btn btn-success" type="submit" value="$services.localization.render('saveandview')" /&gt;
                   #elseif ($mode == 'convExists')
@@ -241,7 +248,13 @@
                       #end
                     &lt;/select&gt;
                   #end
+                  #if ($embedded)
+                    #set ($fullUrl = $xwiki.getURL('OfficeCollabCode.XooEdit', 'view', $escapetool.url({
+                      'document': $services.model.serialize($docu.documentReference, 'default'), 'filename': $filename, 'xpage': 'plain'})))
+                    &lt;a class="btn btn-default btn-sm" target="_top" href="$escapetool.xml($fullUrl)"&gt;$escapetool.xml($services.localization.render('officecollab.embed.fullscreen'))&lt;/a&gt;
+                  #else
                   &lt;input id="button-cancel" class="btn btn-default" type="submit" name="action_cancel" value="$escapetool.xml($services.localization.render('cancel'))" data-redirect-to="${docu.URL}#Attachments" /&gt;
+                  #end
                 &lt;/form&gt;
               &lt;/td&gt;
             &lt;/tr&gt;

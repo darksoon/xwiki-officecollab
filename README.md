@@ -106,6 +106,23 @@ Attachments are untouched; nothing else needs to be migrated.
 * The `OfficeCollabCode` pages are protected by XWiki's extension page protection (`extension.xar.protection`); keep it
   enabled so that only administrators can change the configuration and scripts.
 
+## Macro: documents inside a page
+
+```
+{{officecollab file="Report.docx"/}}
+{{officecollab file="Projects.Budget@Plan.xlsx" height="80vh"/}}
+{{officecollab file="Slides.pptx" mode="view"/}}
+```
+
+* `file`: an attachment of the current page or a full reference `Space.Page@file`. In the WYSIWYG editor the macro
+  dialog offers an attachment picker.
+* `height`: e.g. `600px` (default), `80vh`.
+* `mode`: `edit` (default) or `view`. Users without edit right on the page always get the viewer.
+
+The editor is shown when the page is viewed. Several users on the page edit together; changes are saved
+automatically when everyone has left, or with the *Save* button. *Full screen* opens the normal editor. In the page
+editor and in exports only a placeholder with a link is shown.
+
 ## Updates
 
 Every release is also published to a Maven repository on GitHub Pages:
